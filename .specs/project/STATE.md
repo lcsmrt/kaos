@@ -408,6 +408,7 @@ Ideias adiadas que apareceram durante planejamento. Veja também a seção "Pós
 
 ## Todos
 
+- [ ] **Trocar os segredos da stack do mindmap no Portainer (stack 45): `JWT_SECRET_KEY` e a senha do banco.** O `deploy.yml` imprimia a resposta do `git/redeploy` do Portainer — que traz o Env inteiro da stack — no log público do Actions (repo público). Corrigido em 2026-10-11 com `curl -o /dev/null`; os logs de julho já expiraram (HTTP 410), então não dá para confirmar o que foi exposto, mas o mesmo workflow vazou tudo no finsight. A app password antiga do Gmail já foi revogada (se o mindmap usa o mesmo `SMTP_PASS`, atualizar para a nova). Depois de trocar, fazer redeploy.
 - [ ] **Migrar o `.specs` para o layout do tlc-spec-driven v3.3** (skill atualizado de 2.0.0 → 3.3.0 em 2026-10-11, mesmo processo feito no finsight em `c595c02`). A v3 espera `.specs/STATE.md` só com `## Decisions` (AD-NNN no formato novo) e `## Handoff` (snapshot de pausa — substitui `HANDOFF.md`/arquivos de handoff); lições viram `lessons.json` via `scripts/lessons.py` (só as de verificação — lições de ambiente vão para `codebase/CONCERNS.md`); todos/deferred vão para o `ROADMAP.md`. Specs novas seguem EARS + `## Assumptions & Open Questions` (checado por `scripts/validate_spec.py`). Enquanto não migrar, este arquivo continua sendo a memória do projeto.
 
 ---
