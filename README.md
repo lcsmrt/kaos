@@ -91,8 +91,10 @@ badge do app vem de `packages/web/package.json` (injetada em build via `vite.con
 
 ## Deploy
 
-Servido na VPS via stack Docker de dois serviços — `mindmap-api` (Fastify) e
-`mindmap-web` (nginx servindo a SPA buildada + proxy de `/api`). O deploy é contínuo:
+Servido em https://kaos.lcsmrt.com, na VPS nova (ver o repo privado `lcsmrt/base`, `infra/`), via stack
+Docker de dois serviços — `kaos-api` (Fastify) e `kaos-web` (nginx servindo a SPA buildada + proxy de
+`/api`). O Traefik da VPS termina o TLS e roteia pelo label do `kaos-web`; nenhum container publica porta.
+O banco é o Postgres compartilhado da VPS (banco e usuário `kaos`). O deploy é contínuo:
 push no `master` dispara a GitHub Action `deploy.yml`, que chama a API do Portainer
 (`PUT /stacks/{id}/git/redeploy`, mesmo caminho do botão "Pull and redeploy") para
 **re-pullar o repo e rebuildar** as imagens. O webhook simples de stack era
