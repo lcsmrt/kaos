@@ -31,12 +31,6 @@ services:
       - traefik.enable=true
       - traefik.http.routers.kaos.rule=Host(`${KAOS_HOST:-kaos.lcsmrt.com}`)
       - traefik.http.services.kaos.loadbalancer.server.port=80
-      # The app's old address keeps working: it answers with a permanent redirect to the new one.
-      - traefik.http.routers.kaos-old.rule=Host(`mindmap.lcsmrt.com`)
-      - traefik.http.routers.kaos-old.middlewares=kaos-old-redirect
-      - traefik.http.middlewares.kaos-old-redirect.redirectregex.regex=^https?://mindmap\.lcsmrt\.com/(.*)
-      - traefik.http.middlewares.kaos-old-redirect.redirectregex.replacement=https://kaos.lcsmrt.com/$${1}
-      - traefik.http.middlewares.kaos-old-redirect.redirectregex.permanent=true
     depends_on:
       - kaos-api
     restart: unless-stopped
