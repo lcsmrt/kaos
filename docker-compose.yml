@@ -1,11 +1,13 @@
 services:
-  mindmap-api:
+  kaos-api:
     build:
       context: .
       dockerfile: Dockerfile.api
-    image: mindmap-api
-    container_name: mindmap-api
-    network_mode: host
+    image: kaos-api
+    container_name: kaos-api
+    # No published port: kaos-web reaches it as kaos-api:3100; it reaches the shared Postgres as
+    # postgres:5432 on the platform's internal `db` network (lcsmrt/base, infra/vps-nova/platform).
+    networks: [app, db]
     environment:
       - DATABASE_URL=${DATABASE_URL}
       - PORT=3100
@@ -17,16 +19,25 @@ services:
       - SMTP_FROM=${SMTP_FROM}
     restart: unless-stopped
 
-  mindmap-web:
+  kaos-web:
     build:
       context: .
       dockerfile: Dockerfile.web
-    image: mindmap-web
-    container_name: mindmap-web
-    ports:
-      - "${WEB_PORT:-8090}:80"
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+    image: kaos-web
+    container_name: kaos-web
+    # Traefik (platform stack) terminates TLS for kaos.lcsmrt.com and routes here by these labels.
+    networks: [app, proxy]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.kaos.rule=Host(`${KAOS_HOST:-kaos.lcsmrt.com}`)
+      - traefik.http.services.kaos.loadbalancer.server.port=80
     depends_on:
-      - mindmap-api
+      - kaos-api
     restart: unless-stopped
+
+networks:
+  app:
+  proxy:
+    external: true
+  db:
+    external: true

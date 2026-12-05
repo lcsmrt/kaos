@@ -7,9 +7,9 @@ on:
 
 # IDs/URL da instância do Portainer (não-sensíveis). O token de API vai em secret.
 env:
-  PORTAINER_URL: http://72.60.1.97:9000
-  STACK_ID: "45"
-  ENDPOINT_ID: "3"
+  PORTAINER_URL: https://portainer.lcsmrt.com
+  STACK_ID: "3"
+  ENDPOINT_ID: "1"
 
 jobs:
   redeploy:
