@@ -5,7 +5,9 @@ services:
       dockerfile: Dockerfile.api
     image: mindmap-api
     container_name: mindmap-api
-    network_mode: host
+    # No published port: mindmap-web reaches it as mindmap-api:3100; it reaches the shared Postgres as
+    # postgres:5432 on the platform's internal `db` network (lcsmrt/base, infra/vps-nova/platform).
+    networks: [app, db]
     environment:
       - DATABASE_URL=${DATABASE_URL}
       - PORT=3100
@@ -23,10 +25,19 @@ services:
       dockerfile: Dockerfile.web
     image: mindmap-web
     container_name: mindmap-web
-    ports:
-      - "${WEB_PORT:-8090}:80"
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+    # Traefik (platform stack) terminates TLS for mindmap.lcsmrt.com and routes here by these labels.
+    networks: [app, proxy]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.mindmap.rule=Host(`${MINDMAP_HOST:-mindmap.lcsmrt.com}`)
+      - traefik.http.services.mindmap.loadbalancer.server.port=80
     depends_on:
       - mindmap-api
     restart: unless-stopped
+
+networks:
+  app:
+  proxy:
+    external: true
+  db:
+    external: true
